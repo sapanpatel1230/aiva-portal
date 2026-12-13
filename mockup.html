@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AIVA — Your Personal AI Worker (Mockup)</title>
+<style>
+  :root {
+    --bg: #07070f;
+    --card: rgba(255, 255, 255, 0.045);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #e2e8f0;
+    --muted: #8b93a7;
+    --indigo: #6366f1;
+    --fuchsia: #d946ef;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .glow { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+  .glow-1 { width: 300px; height: 300px; background: rgba(99, 102, 241, 0.16); top: -80px; left: -80px; }
+  .glow-2 { width: 300px; height: 300px; background: rgba(217, 70, 239, 0.13); bottom: -60px; right: -80px; }
+  .phone { width: 100%; max-width: 430px; position: relative; z-index: 1; padding-bottom: 90px; }
+
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px;
+    background: rgba(7, 7, 15, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    background: linear-gradient(135deg, var(--indigo), var(--fuchsia), var(--amber)); box-shadow: 0 4px 18px rgba(217, 70, 239, 0.3); }
+  .brand b { font-size: 15px; }
+  .brand span { display: block; font-size: 10.5px; color: var(--muted); }
+  .status-chip { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 99px; padding: 6px 10px; background: var(--card); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .45; transform: scale(.8);} }
+
+  main { padding: 16px 16px 0; }
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 22px 2px 10px; }
+
+  .worker-card {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+    background: var(--card);
+  }
+  .worker-card::before { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%;
+    background: rgba(217, 70, 239, 0.18); filter: blur(50px); top: -70px; right: -50px; }
+  .avatar { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px;
+    background: linear-gradient(135deg, var(--indigo), var(--fuchsia), var(--amber)); box-shadow: 0 6px 22px rgba(99, 102, 241, 0.35); }
+  .worker-name { font-size: 18px; font-weight: 700; margin-top: 12px; }
+  .worker-sub { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 4px; }
+  .grad { background: linear-gradient(90deg, #818cf8, #e879f9, #fcd34d); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; }
+  .chips { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .chip { font-size: 11.5px; font-weight: 600; border-radius: 10px; padding: 8px 14px; border: none; }
+  .chip.primary { background: var(--indigo); color: #fff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); }
+  .chip.ghost { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
+  .kpi { border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; background: var(--card); }
+  .kpi b { display: block; font-size: 17px; }
+  .kpi small { font-size: 9px; color: var(--muted); line-height: 1.3; display: block; margin-top: 2px; }
+
+  .card { border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+  .feed { display: flex; flex-direction: column; gap: 2px; padding: 6px; }
+  .event { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; }
+  .event:active { background: rgba(255,255,255,0.05); }
+  .event .ico { font-size: 17px; margin-top: 1px; }
+  .event .body { flex: 1; min-width: 0; }
+  .event .t { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .event .d { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .event .time { font-size: 10px; color: var(--muted); flex-shrink: 0; padding-top: 2px; }
+  .pill { font-size: 9.5px; font-weight: 600; padding: 2px 7px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; }
+  .pill.done { background: rgba(52, 211, 153, 0.14); color: var(--emerald); }
+  .pill.run { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
+  .pill.wait { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+  .pill i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; font-style: normal; }
+  .slide-in { animation: slidein .4s ease-out; }
+  @keyframes slidein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none;} }
+
+  .skill { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); margin-bottom: 8px; transition: opacity .25s; }
+  .skill.off { opacity: .45; }
+  .skill .ico { font-size: 19px; }
+  .skill .body { flex: 1; min-width: 0; }
+  .skill b { font-size: 13.5px; }
+  .skill small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .switch { width: 44px; height: 25px; border-radius: 99px; background: rgba(255,255,255,0.14); border: none; position: relative; transition: background .2s; flex-shrink: 0; }
+  .switch::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch.on { background: var(--indigo); }
+  .switch.on::after { left: 21.5px; }
+  .auto { display: flex; gap: 4px; margin-top: 7px; }
+  .auto button { font-size: 9.5px; font-weight: 600; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: var(--muted); }
+  .auto button.sel { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+  .approval { border: 1px solid var(--border); border-radius: 16px; background: var(--card); padding: 14px; margin-bottom: 10px; }
+  .approval .top { display: flex; gap: 10px; align-items: flex-start; }
+  .approval .ico { width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .approval b { font-size: 13.5px; }
+  .approval p { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-top: 3px; }
+  .tag { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border-radius: 99px; padding: 2px 7px; }
+  .tag.now { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+  .tag.today { background: rgba(139, 147, 167, 0.15); color: var(--muted); }
+  .approval .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .approval .actions button { flex: 1; padding: 10px; border-radius: 11px; font-size: 12.5px; font-weight: 700; border: none; }
+  .btn-ok { background: var(--emerald); color: #052e1c; }
+  .btn-no { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border) !important; }
+
+  nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 10;
+    display: flex; background: rgba(10, 10, 20, 0.92); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+  nav button { flex: 1; background: none; border: none; color: var(--muted); font-size: 9.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 12px; }
+  nav button i { font-style: normal; font-size: 19px; }
+  nav button.active { color: var(--text); background: rgba(255,255,255,0.06); }
+  nav .badge { position: absolute; margin-left: 22px; margin-top: -4px; background: var(--amber); color: #1c1400; font-size: 9px; font-weight: 800; border-radius: 99px; padding: 1px 5px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 30;
+    background: rgba(18, 18, 31, 0.96); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px;
+    padding: 11px 18px; font-size: 12.5px; font-weight: 600; display: flex; gap: 8px; align-items: center;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.55); animation: slidein .3s ease-out; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="phone">
+  <header>
+    <div class="logo">🤖</div>
+    <div class="brand"><b>AIVA Portal</b><span>One portal · personal AI employees</span></div>
+    <div class="status-chip"><span class="dot"></span> AIVA working</div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="worker-card">
+        <div class="avatar">🤖</div>
+        <div class="worker-name">AIVA <span style="font-size:11px;font-weight:600;color:var(--emerald);">● online</span></div>
+        <div class="worker-sub">Your personal AI worker — <span class="grad">9 skills active</span>, 4 fully autonomous. Everything it does lands here in real time.</div>
+        <div class="chips">
+          <button class="chip primary" onclick="go('skills')">Tune skills</button>
+          <button class="chip ghost" onclick="go('approvals')">4 approvals waiting</button>
+        </div>
+      </div>
+
+      <div class="kpis" style="margin-top:12px;">
+        <div class="kpi"><b style="color:var(--emerald)">27</b><small>tasks today</small></div>
+        <div class="kpi"><b style="color:#7dd3fc">6.5h</b><small>saved this week</small></div>
+        <div class="kpi"><b style="color:#e879f9">14</b><small>PRs reviewed</small></div>
+        <div class="kpi"><b style="color:var(--amber)">9</b><small>follow-ups</small></div>
+      </div>
+
+      <div class="section-title">Live activity</div>
+      <div class="card feed" id="feed">
+        <div class="event"><span class="ico">☀️</span><div class="body"><div class="t">Daily brief delivered <span class="pill done"><i></i>Done</span></div><div class="d">3 urgent emails, 2 meetings need prep, 1 invoice blocked on you.</div></div><span class="time">8:02 AM</span></div>
+        <div class="event"><span class="ico">🔍</span><div class="body"><div class="t">Reviewed PR #482 <span class="pill done"><i></i>Done</span></div><div class="d">2 issues found: missing rate-limit, N+1 query. Comments posted.</div></div><span class="time">8:41 AM</span></div>
+        <div class="event"><span class="ico">⌨️</span><div class="body"><div class="t">Working on PAY-218 <span class="pill run"><i></i>Working…</span></div><div class="d">Writing retry logic in payments-service. Branch: aiva/pay-218-retry.</div></div><span class="time">now</span></div>
+        <div class="event"><span class="ico">🗓️</span><div class="body"><div class="t">Decline draft ready <span class="pill wait"><i></i>Needs you</span></div><div class="d">Q3 Budget Sync clashes with your client demo. Check approvals.</div></div><span class="time">now</span></div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="page" id="page-skills">
+      <div class="section-title">Skills & autonomy</div>
+      <div id="skill-list"></div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.6;padding:2px 4px 10px;">
+        <b style="color:var(--text)">Autonomy levels:</b> Ask me first → acts only on your approval · Act + review → does it, you audit · Autopilot → end to end.
+      </div>
+    </section>
+
+    <!-- APPROVALS -->
+    <section class="page" id="page-approvals">
+      <div class="section-title">Waiting on you</div>
+      <div id="approval-list"></div>
+      <div id="approval-empty" style="display:none;text-align:center;padding:40px 10px;">
+        <div style="font-size:36px;">🎉</div>
+        <div style="font-size:14px;font-weight:700;margin-top:10px;">Inbox zero for AIVA</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Nothing needs you right now. AIVA keeps working within the autonomy you set.</div>
+      </div>
+    </section>
+
+    <!-- CONNECT -->
+    <section class="page" id="page-connect">
+      <div class="section-title">Connections</div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Each connector runs under <b style="color:var(--text)">your identity</b> (Entra ID on-behalf-of) with only the permissions you grant — every action audited.</div>
+      <div id="connector-list"></div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-nav="dashboard" onclick="go('dashboard')"><i>🏠</i>Home</button>
+    <button data-nav="skills" onclick="go('skills')"><i>🧩</i>Skills</button>
+    <button data-nav="approvals" onclick="go('approvals')" style="position:relative;"><span class="badge" id="nav-badge">4</span><i>✅</i>Approve</button>
+    <button data-nav="connect" onclick="go('connect')"><i>🔌</i>Connect</button>
+  </nav>
+</div>
+
+<script>
+  const SKILLS = [
+    { i: "☀️", n: "Daily Brief", d: "Inbox triage + priorities every morning", a: 2 },
+    { i: "📬", n: "Follow-up Chaser", d: "Drafts & sends scheduled nudges", a: 1 },
+    { i: "🗓️", n: "Meeting Triage", d: "Accept / decline / reschedule invites", a: 0 },
+    { i: "📝", n: "Meeting Notes", d: "Transcribes, extracts action items", a: 2 },
+    { i: "📊", n: "Spreadsheet Builder", d: "Excel models with live formulas", a: 1 },
+    { i: "🔍", n: "Code Reviewer", d: "Reviews every assigned PR", a: 1 },
+    { i: "⌨️", n: "Feature Coder", d: "Ticket → code → PR with tests", a: 0 },
+    { i: "🧪", n: "Test & Verify", d: "Runs suites, reproduces failures", a: 2 },
+    { i: "📆", n: "Weekly Review", d: "Friday recap: shipped, slipped, next", a: 2 },
+  ];
+  const AUTONAMES = ["Ask me", "Act + review", "Autopilot"];
+  const APPROVALS = [
+    { i: "🗓️", t: "Decline meeting invite", u: "now", s: "Meeting Triage", d: "'Q3 Budget Sync — Finance' clashes with your client demo. AIVA drafted a polite decline + alternate slot." },
+    { i: "📧", t: "Send follow-up email", u: "today", s: "Follow-up Chaser", d: "To Priya N. re: Invoice #4471 — no reply in 4 days. Draft attached, tone: friendly nudge." },
+    { i: "⌨️", t: "Open PR: payment-retry logic", u: "today", s: "Feature Coder", d: "Implemented PAY-218 (retry with backoff), 12 tests passing. Ready on GitHub." },
+    { i: "📊", t: "Share revenue model v3", u: "today", s: "Spreadsheet Builder", d: "Rebuilt with Q4 actuals. Wants to drop it in the Finance SharePoint channel." },
+  ];
+  const CONNECTORS = [
+    { i: "🪟", n: "Microsoft 365", c: true }, { i: "☁️", n: "OneDrive & SharePoint", c: true },
+    { i: "🤖", n: "Copilot Studio", c: true }, { i: "⚡", n: "Power Automate", c: true },
+    { i: "🐙", n: "GitHub", c: true }, { i: "🎭", n: "Claude", c: false },
+    { i: "🌀", n: "Codex", c: false }, { i: "🛰️", n: "Devin", c: false },
+    { i: "🧩", n: "Jira", c: false }, { i: "🏢", n: "SAP", c: false },
+  ];
+
+  const $ = (s) => document.querySelector(s);
+
+  function go(page) {
+    document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+    $("#page-" + page).classList.add("active");
+    document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.nav === page));
+    window.scrollTo({ top: 0 });
+  }
+
+  function toast(icon, text) {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = `<span style="font-size:16px">${icon}</span>${text}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function renderSkills() {
+    $("#skill-list").innerHTML = SKILLS.map((s, idx) => `
+      <div class="skill ${s.on === false ? "off" : ""}">
+        <span class="ico">${s.i}</span>
+        <div class="body">
+          <b>${s.n}</b><small>${s.d}</small>
+          <div class="auto">${AUTONAMES.map((a, ai) =>
+            `<button class="${s.a === ai ? "sel" : ""}" onclick="setAuto(${idx},${ai})">${a}</button>`).join("")}
+          </div>
+        </div>
+        <button class="switch ${s.on === false ? "" : "on"}" onclick="toggleSkill(${idx})"></button>
+      </div>`).join("");
+  }
+  function toggleSkill(i) {
+    SKILLS[i].on = SKILLS[i].on === false ? true : false;
+    renderSkills();
+    toast(SKILLS[i].on === false ? "⏸️" : "⚡", `${SKILLS[i].n} ${SKILLS[i].on === false ? "paused" : "activated"}`);
+  }
+  function setAuto(i, a) {
+    SKILLS[i].a = a;
+    renderSkills();
+    toast("🎚️", `${SKILLS[i].n} → ${AUTONAMES[a]}`);
+  }
+
+  function renderApprovals() {
+    $("#approval-list").innerHTML = APPROVALS.map((a) => `
+      <div class="approval">
+        <div class="top">
+          <div class="ico">${a.i}</div>
+          <div style="flex:1;min-width:0;">
+            <b>${a.t}</b>
+            <div style="margin-top:4px;"><span class="tag ${a.u}">${a.u === "now" ? "needs attention now" : "today"}</span>
+            <span class="tag" style="background:rgba(99,102,241,0.13);color:#a5b4fc;margin-left:4px;">${a.s}</span></div>
+            <p>${a.d}</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-ok" onclick="resolve('${a.t}', true)">Approve</button>
+          <button class="btn-no" onclick="resolve('${a.t}', false)">Decline</button>
+        </div>
+      </div>`).join("");
+    const n = APPROVALS.length;
+    $("#nav-badge").style.display = n ? "" : "none";
+    $("#nav-badge").textContent = n;
+    $("#approval-empty").style.display = n ? "none" : "block";
+  }
+  function resolve(title, ok) {
+    const idx = APPROVALS.findIndex((a) => a.t === title);
+    if (idx < 0) return;
+    const [a] = APPROVALS.splice(idx, 1);
+    renderApprovals();
+    const feed = $("#feed");
+    const el = document.createElement("div");
+    el.className = "event slide-in";
+    el.innerHTML = `<span class="ico">${a.i}</span><div class="body"><div class="t">${ok ? "Approved" : "Declined"}: ${a.t} <span class="pill done"><i></i>Done</span></div><div class="d">${ok ? "AIVA executed immediately and logged it to your audit trail." : "AIVA will try a different approach or leave it for you."}</div></div><span class="time">now</span>`;
+    feed.prepend(el);
+    toast(ok ? "✅" : "🚫", `${ok ? "Approved" : "Declined"} — ${a.t}`);
+  }
+
+  function renderConnectors() {
+    $("#connector-list").innerHTML = CONNECTORS.map((c, i) => `
+      <div class="skill" style="margin-bottom:8px;">
+        <span class="ico">${c.i}</span>
+        <div class="body"><b>${c.n}</b>
+          <small>${c.c ? '<span style="color:var(--emerald)">● Live — scoped & audited</span>' : "Not connected"}</small>
+        </div>
+        <button class="chip ${c.c ? "ghost" : "primary"}" style="font-size:10.5px;padding:7px 12px;" onclick="toggleConn(${i})">${c.c ? "Manage" : "Connect"}</button>
+      </div>`).join("");
+  }
+  function toggleConn(i) {
+    CONNECTORS[i].c = !CONNECTORS[i].c;
+    renderConnectors();
+    toast(CONNECTORS[i].c ? "🔗" : "🔌", `${CONNECTORS[i].n} ${CONNECTORS[i].c ? "connected" : "disconnected"}`);
+  }
+
+  const LIVE = [
+    { i: "📧", t: "Email triaged", d: "'Invoice #4471' classified urgent, linked to blocked approval." },
+    { i: "🗓️", t: "Calendar prepped", d: "Client demo 2 PM — briefing doc with attendee history generated." },
+    { i: "🔍", t: "PR review posted", d: "PR #483: suggested memoizing the filter, flagged unused import." },
+    { i: "🧪", t: "Tests green", d: "12/12 unit tests pass on aiva/pay-218-retry. Draft PR ready." },
+    { i: "📊", t: "Excel model updated", d: "Q4 actuals pulled from SQL, variance recalculated, 0 errors." },
+    { i: "🧠", t: "Research completed", d: "6 SharePoint docs summarized on renewal policy, citations included." },
+    { i: "📝", t: "Action item extracted", d: "'Rotate API keys before Friday' → added to your task list." },
+    { i: "🗂️", t: "Files organized", d: "12 loose documents filed per your naming policy." },
+  ];
+  setInterval(() => {
+    const e = LIVE[Math.floor(Math.random() * LIVE.length)];
+    const time = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const el = document.createElement("div");
+    el.className = "event slide-in";
+    el.innerHTML = `<span class="ico">${e.i}</span><div class="body"><div class="t">${e.t} <span class="pill done"><i></i>Done</span></div><div class="d">${e.d}</div></div><span class="time">${time}</span>`;
+    $("#feed").prepend(el);
+    while ($("#feed").children.length > 12) $("#feed").lastChild.remove();
+  }, 5000);
+
+  renderSkills();
+  renderApprovals();
+  renderConnectors();
+</script>
+</body>
+</html>
